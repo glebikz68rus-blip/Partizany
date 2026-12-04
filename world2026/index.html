@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МИР 2026 — пиксельная стратегия</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="start">
+  <div class="start-box">
+    <h1>МИР&nbsp;2026</h1>
+    <p class="sub">Пиксельная геополитическая стратегия. Фокусы, войны, революции, перевороты и покушения.</p>
+    <p class="hint">Выберите страну. Все лидеры и события вымышлены.</p>
+    <div id="pick"></div>
+  </div>
+</div>
+
+<div id="game" class="hidden">
+  <canvas id="cv"></canvas>
+
+  <div id="top">
+    <span id="t-date" class="stat date"></span>
+    <span id="t-pp" class="stat"></span>
+    <span id="t-money" class="stat"></span>
+    <span id="t-mp" class="stat"></span>
+    <span id="t-div" class="stat"></span>
+    <span id="t-stab" class="stat"></span>
+    <span id="t-unrest" class="stat"></span>
+    <span id="t-leader" class="stat leader"></span>
+  </div>
+
+  <div id="side">
+    <div id="selinfo"></div>
+    <div id="tabs">
+      <button class="tabbtn" data-act="tab" data-id="focus">Фокусы</button>
+      <button class="tabbtn" data-act="tab" data-id="army">Армия</button>
+      <button class="tabbtn" data-act="tab" data-id="pol">Политика</button>
+      <button class="tabbtn" data-act="tab" data-id="world">Мир</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+
+  <div id="logbox"></div>
+
+  <div id="ctl">
+    <button id="btn-pause" title="Пауза (пробел)">⏸</button>
+    <button id="sp1" class="on">▶</button>
+    <button id="sp2">▶▶</button>
+    <button id="sp3">▶▶▶</button>
+    <button id="z-in">+</button>
+    <button id="z-out">−</button>
+  </div>
+
+  <div id="tip" class="hidden"></div>
+  <div id="modal-bg" class="hidden">
+    <div id="modal">
+      <h2 id="m-title"></h2>
+      <div id="m-text"></div>
+      <div id="m-btns"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="sim.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
