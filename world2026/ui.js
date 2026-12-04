@@ -73,6 +73,60 @@ function boot() {
     }
     updateHover(e);
   });
+  let tState = null;
+  cv.addEventListener('touchstart', e => {
+    if (!S) return;
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      tState = { mode: 'tap', x: t.clientX, y: t.clientY, t: Date.now() };
+    } else if (e.touches.length >= 2) {
+      const a = e.touches[0], b = e.touches[1];
+      tState = { mode: 'pinch', d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: cam.z };
+    }
+  }, { passive: false });
+  cv.addEventListener('touchmove', e => {
+    if (!S || !tState) return;
+    e.preventDefault();
+    if (tState.mode === 'tap' || tState.mode === 'pan') {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - tState.x, dy = t.clientY - tState.y;
+      if (tState.mode === 'tap') {
+        if (Math.abs(dx) + Math.abs(dy) < 12) return;
+        tState.mode = 'pan';
+      }
+      cam.x -= dx; cam.y -= dy;
+      clampCam();
+      tState.x = t.clientX; tState.y = t.clientY;
+      $('tip').classList.add('hidden');
+    } else if (tState.mode === 'pinch') {
+      if (e.touches.length < 2) return;
+      const a = e.touches[0], b = e.touches[1];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      if (d <= 0) return;
+      const mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
+      const old = cam.z;
+      cam.z = Math.max(5, Math.min(26, tState.z * d / tState.d));
+      cam.x = mx - (mx - cam.x) * (cam.z / old);
+      cam.y = my - (my - cam.y) * (cam.z / old);
+      clampCam();
+    }
+  }, { passive: false });
+  cv.addEventListener('touchend', e => {
+    if (!S || !tState) return;
+    if (tState.mode === 'tap' && Date.now() - tState.t < 400) {
+      hoverTile = tileAt({ clientX: tState.x, clientY: tState.y });
+      clickTile({ clientX: tState.x, clientY: tState.y });
+    }
+    tState = null;
+  });
+
+  $('paneltoggle').onclick = () => {
+    $('side').classList.toggle('collapsed');
+    $('paneltoggle').classList.toggle('closed');
+  };
+
   cv.addEventListener('wheel', e => {
     e.preventDefault();
     if (!S) return;
@@ -123,6 +177,7 @@ function startGame(id) {
   selId = id;
   $('start').classList.add('hidden');
   $('game').classList.remove('hidden');
+  cam.z = window.innerWidth < 820 ? 16 : 12;
   centerOn(S.c[id].capital);
   renderTop(); renderSide(); renderLog();
   setSpeed(1);
